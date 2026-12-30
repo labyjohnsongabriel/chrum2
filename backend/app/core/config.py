@@ -55,11 +55,8 @@ class Settings(BaseSettings):
     # CORS
     # ==============================================================
 
-    CORS_ORIGINS: str = (
-        "http://localhost:5173,"
-        "http://127.0.0.1:5173"
-    )
-
+    CORS_ORIGINS: str = "*"
+    
     @property
     def cors_origins_list(self) -> list[str]:
         """Retourne les origines CORS sous forme de liste."""
