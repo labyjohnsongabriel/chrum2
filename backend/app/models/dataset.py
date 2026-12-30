@@ -32,7 +32,7 @@ class Dataset(Base):
     preprocessing_report: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
     imported_by: Mapped[int | None] = mapped_column(
-        ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+        ForeignKey("users.email", ondelete="SET NULL"), nullable=True, index=True
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()

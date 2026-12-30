@@ -35,7 +35,7 @@ class ModelRegistry(Base):
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="TRAINING", index=True)
 
     trained_by: Mapped[int | None] = mapped_column(
-        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+        ForeignKey("users.email", ondelete="SET NULL"), nullable=True
     )
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 

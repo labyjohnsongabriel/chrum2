@@ -10,8 +10,6 @@ from __future__ import annotations
 
 import pytest
 
-from tests.conftest import COMPTE_CLIENT
-
 NIVEAUX_RISQUE = {"LOW", "MEDIUM", "HIGH"}
 
 
@@ -215,16 +213,21 @@ def test_tableaux_de_bord(client, entetes_analyste, entetes_admin, entetes_clien
 # Espace client
 # ---------------------------------------------------------------------------
 def test_espace_client_sans_exposition_de_score(
-    client, entetes_admin, entetes_analyste, entetes_client, donnees_importees
+    client,
+    entetes_analyste,
+    entetes_client,
+    donnees_importees,
+    resultat_fusion,
 ) -> None:
     """L'espace client expose uniquement des informations non sensibles."""
-    utilisateurs = client.get("/api/users", headers=entetes_admin, params={"page_size": 100})
-    assert utilisateurs.status_code == 200
-    client_user = next(
-        item for item in utilisateurs.json()["items"] if item["email"] == COMPTE_CLIENT
-    )
+    profil_utilisateur = client.get("/api/auth/me", headers=entetes_client)
+    assert profil_utilisateur.status_code == 200, profil_utilisateur.text
+    client_user = profil_utilisateur.json()
 
     customer_id = donnees_importees["customer_ids"][0]
+    assert customer_id in {
+        prediction["customer_id"] for prediction in resultat_fusion["predictions"]
+    }
     rattachement = client.post(
         f"/api/customers/{customer_id}/link-user",
         headers=entetes_analyste,
@@ -250,9 +253,23 @@ def test_espace_client_sans_exposition_de_score(
     assert retours.status_code == 200
     assert any(item["text_type"] == "COMPLAINT" for item in retours.json())
 
+    clients_a_risque = client.get(
+        "/api/predictions/risk-customers",
+        headers=entetes_analyste,
+        params={"search": customer_id},
+    )
+    assert clients_a_risque.status_code == 200, clients_a_risque.text
+    ligne = next(
+        item
+        for item in clients_a_risque.json()["items"]
+        if item["customer_id"] == customer_id
+    )
+    assert ligne["full_name"] == client_user["name"]
+
     tableau = client.get("/api/client/dashboard", headers=entetes_client)
     assert tableau.status_code == 200
     assert tableau.json()["customer_id"] == customer_id
+    assert tableau.json()["full_name"] == client_user["name"]
 
 
 def test_un_client_ne_peut_pas_consulter_les_predictions(client, entetes_client) -> None:

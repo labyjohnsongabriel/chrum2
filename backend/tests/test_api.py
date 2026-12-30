@@ -29,6 +29,7 @@ def test_referentiels_exposes(client) -> None:
 
     assert [role["value"] for role in corps["roles"]] == ["ADMIN", "ANALYST", "CLIENT"]
     assert set(corps["risk_thresholds"]) == {"medium", "high"}
+    assert corps["risk_thresholds"] == {"medium": 0.35, "high": 0.65}
     assert "logistic_regression" in [item["value"] for item in corps["ml_algorithms"]]
     assert corps["fusion_strategies"] == ["weighted", "stacking"]
 
@@ -41,6 +42,30 @@ def test_connexion_invalide(client) -> None:
     )
     assert response.status_code == 401
     assert "detail" in response.json()
+
+
+def test_inscription_publique_cree_uniquement_un_compte_client(client) -> None:
+    """L'inscription est publique, mais ne permet pas de choisir un rôle privilégié."""
+    payload = {
+        "full_name": "Nouveau Client",
+        "email": "nouveau.client@exemple.fr",
+        "password": "MotDePasseTest2026!",
+        "role": "ADMIN",
+    }
+
+    inscription = client.post("/api/auth/register", json=payload)
+    assert inscription.status_code == 201, inscription.text
+
+    connexion = client.post(
+        "/api/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+    assert connexion.status_code == 200, connexion.text
+    assert connexion.json()["role"] == "CLIENT"
+    assert connexion.json()["full_name"] == payload["full_name"]
+
+    doublon = client.post("/api/auth/register", json=payload)
+    assert doublon.status_code == 409
 
 
 def test_profil_courant(client, entetes_admin) -> None:

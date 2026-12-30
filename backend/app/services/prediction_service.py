@@ -290,7 +290,7 @@ class PredictionService:
             from app.models.user import User as UserModel
 
             for user in self.db.query(UserModel).filter(UserModel.id.in_(user_ids)).all():
-                names[user.id] = user.full_name
+                names[user.id] = user.name
 
         rows: list[dict[str, Any]] = []
         for prediction in predictions:

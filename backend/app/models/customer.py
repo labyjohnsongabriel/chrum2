@@ -19,7 +19,7 @@ class Customer(Base):
         String(64), unique=True, index=True, nullable=False
     )
     user_id: Mapped[int | None] = mapped_column(
-        ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+        ForeignKey("users.email", ondelete="SET NULL"), nullable=True, index=True
     )
 
     age: Mapped[int | None] = mapped_column(Integer, nullable=True)

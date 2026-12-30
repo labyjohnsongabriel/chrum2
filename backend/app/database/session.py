@@ -1,3 +1,4 @@
+
 """Connexion à PostgreSQL et session SQLAlchemy."""
 
 from __future__ import annotations
@@ -12,7 +13,12 @@ from app.core.config import settings
 engine = create_engine(
     settings.DATABASE_URL,
     pool_pre_ping=True,
-    future=True,
+    pool_size=5,
+    max_overflow=10,
+    pool_recycle=1800,
+    connect_args={
+        "client_encoding": "UTF8",
+    },
 )
 
 SessionLocal = sessionmaker(
@@ -26,8 +32,6 @@ SessionLocal = sessionmaker(
 
 def get_db() -> Generator[Session, None, None]:
     """Dépendance FastAPI fournissant une session de base de données."""
-    db = SessionLocal()
-    try:
+
+    with SessionLocal() as db:
         yield db
-    finally:
-        db.close()

@@ -158,7 +158,7 @@ class DashboardService:
         customer = self.customers.get_by_user_id(user.id)
         if customer is None:
             return {
-                "full_name": user.full_name,
+                "full_name": user.name,
                 "email": user.email,
                 "customer_id": None,
                 "subscription": None,
@@ -168,7 +168,7 @@ class DashboardService:
 
         texts = self.customers.list_texts(customer.customer_id)
         return {
-            "full_name": user.full_name,
+            "full_name": user.name,
             "email": user.email,
             "customer_id": customer.customer_id,
             "subscription": self._subscription_summary(customer),

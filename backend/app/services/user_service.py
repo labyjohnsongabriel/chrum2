@@ -38,7 +38,7 @@ class UserService:
         if self.users.get_by_email(payload.email) is not None:
             raise ConflictError(f"Un compte existe déjà pour l'adresse {payload.email}.")
         user = self.users.create(
-            full_name=payload.full_name,
+            name=payload.full_name,
             email=payload.email,
             password_hash=hash_password(payload.password),
             role=payload.role.value,
@@ -60,6 +60,8 @@ class UserService:
                 raise ConflictError(f"Adresse e-mail déjà utilisée : {payload.email}.")
         fields = payload.model_dump(exclude_unset=True)
         password = fields.pop("password", None)
+        if "full_name" in fields:
+            fields["name"] = fields.pop("full_name")
         if "role" in fields and fields["role"] is not None:
             fields["role"] = fields["role"].value if hasattr(fields["role"], "value") else fields["role"]
         if password:
