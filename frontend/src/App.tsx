@@ -4,6 +4,7 @@ import { AppLayout } from './components/layout/AppLayout';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
 
 import { Connexion } from './pages/Connexion';
+import { Inscription } from './pages/Inscription';
 import { TableauDeBord } from './pages/TableauDeBord';
 import { JeuxDeDonnees } from './pages/JeuxDeDonnees';
 import { Modeles } from './pages/Modeles';
@@ -28,6 +29,7 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route path="/connexion" element={<Connexion />} />
+          <Route path="/inscription" element={<Inscription />} />
           <Route path="/non-autorise" element={<NonAutorise />} />
 
           <Route

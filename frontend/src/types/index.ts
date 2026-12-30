@@ -47,6 +47,20 @@ export interface LoginResponse {
   role: Role;
 }
 
+export interface RegisterPayload {
+  full_name: string;
+  email: string;
+  password: string;
+}
+
+export interface CurrentUser {
+  id: number;
+  name: string;
+  email: string;
+  role: Role;
+  is_active: boolean;
+}
+
 export interface User {
   id: number;
   full_name: string;

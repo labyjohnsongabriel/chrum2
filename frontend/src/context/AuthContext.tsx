@@ -8,13 +8,13 @@ import {
   type ReactNode,
 } from 'react';
 import { api, getToken, setToken, setUnauthorizedHandler } from '../lib/api';
-import type { Role, User } from '../types';
+import type { CurrentUser, Role } from '../types';
 
 interface AuthContextValue {
-  utilisateur: User | null;
+  utilisateur: CurrentUser | null;
   jeton: string | null;
   chargement: boolean;
-  connexion: (email: string, password: string) => Promise<User>;
+  connexion: (email: string, password: string) => Promise<CurrentUser>;
   deconnexion: () => void;
 }
 
@@ -22,7 +22,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [jeton, setJeton] = useState<string | null>(() => getToken());
-  const [utilisateur, setUtilisateur] = useState<User | null>(null);
+  const [utilisateur, setUtilisateur] = useState<CurrentUser | null>(null);
   const [chargement, setChargement] = useState(true);
 
   const deconnexion = useCallback(() => {
@@ -88,7 +88,7 @@ export function useAuth(): AuthContextValue {
 }
 
 /** Indique si l'utilisateur courant dispose de l'un des rôles fournis. */
-export function aUnRole(utilisateur: User | null, roles?: Role[]): boolean {
+export function aUnRole(utilisateur: CurrentUser | null, roles?: Role[]): boolean {
   if (!roles || roles.length === 0) return utilisateur !== null;
   if (!utilisateur) return false;
   return roles.includes(utilisateur.role);

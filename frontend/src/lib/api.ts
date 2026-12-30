@@ -19,6 +19,7 @@ import type {
   CustomerText,
   CustomerTextPayload,
   CostComparisonResponse,
+  CurrentUser,
   Dataset,
   DatasetTemplate,
   DatasetValidationReport,
@@ -39,6 +40,7 @@ import type {
   Prediction,
   PredictionDetail,
   PredictionRunResult,
+  RegisterPayload,
   RiskCustomerRow,
   Role,
   TrainFusionPayload,
@@ -205,7 +207,13 @@ export const api = {
       body: { email, password },
       auth: false,
     }),
-  currentUser: () => request<User>('/auth/me'),
+  register: (payload: RegisterPayload) =>
+    request<MessageResponse>('/auth/register', {
+      method: 'POST',
+      body: payload,
+      auth: false,
+    }),
+  currentUser: () => request<CurrentUser>('/auth/me'),
   logout: () => request<MessageResponse>('/auth/logout', { method: 'POST' }),
 
   // --- Utilisateurs (ADMIN) --------------------------------------------

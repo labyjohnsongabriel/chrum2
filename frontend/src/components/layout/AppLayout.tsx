@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -10,7 +11,7 @@ interface NavItem {
   roles: Role[];
 }
 
-// Menu de navigation, filtré selon le rôle de l'utilisateur connecté.
+// Menu de navigation filtré selon le rôle de l'utilisateur connecté.
 const NAV_ITEMS: NavItem[] = [
   { to: '/tableau-de-bord', label: 'Tableau de bord', roles: ['ADMIN', 'ANALYST', 'CLIENT'] },
   { to: '/espace-client', label: 'Espace client', roles: ['CLIENT'] },
@@ -32,9 +33,18 @@ export function AppLayout() {
 
   if (!utilisateur) return null;
 
-  const items = NAV_ITEMS.filter((item) => item.roles.includes(utilisateur.role));
+  const nomUtilisateur = utilisateur.name.trim() || utilisateur.email || 'Utilisateur';
+
+  // Évite une erreur si le nom ou l'email est absent.
+  const initiale = nomUtilisateur.charAt(0).toUpperCase();
+
+  const items = NAV_ITEMS.filter((item) =>
+    item.roles.includes(utilisateur.role)
+  );
+
   const titreCourant =
-    items.find((item) => location.pathname.startsWith(item.to))?.label ?? 'Prédiction du churn';
+    items.find((item) => location.pathname.startsWith(item.to))?.label ??
+    'Prédiction du churn';
 
   return (
     <div className="flex min-h-screen bg-slate-50">
@@ -44,8 +54,11 @@ export function AppLayout() {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">
             Ch
           </span>
-          <span className="text-sm font-semibold text-slate-800">Prédiction Churn</span>
+          <span className="text-sm font-semibold text-slate-800">
+            Prédiction Churn
+          </span>
         </div>
+
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
           {items.map((item) => (
             <NavLink
@@ -69,24 +82,36 @@ export function AppLayout() {
         {/* En-tête */}
         <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="md:hidden flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-xs font-bold text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-xs font-bold text-white md:hidden">
               Ch
             </span>
-            <h1 className="truncate text-lg font-semibold text-slate-800">{titreCourant}</h1>
+
+            <h1 className="truncate text-lg font-semibold text-slate-800">
+              {titreCourant}
+            </h1>
           </div>
 
+          {/* Menu utilisateur */}
           <div className="relative">
             <button
               type="button"
               onClick={() => setMenuOuvert((value) => !value)}
               className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-slate-100"
+              aria-expanded={menuOuvert}
+              aria-label="Ouvrir le menu utilisateur"
             >
               <span className="hidden text-right sm:block">
-                <span className="block font-medium text-slate-700">{utilisateur.full_name}</span>
-                <span className="block text-xs text-slate-400">{utilisateur.email}</span>
+                <span className="block font-medium text-slate-700">
+                  {nomUtilisateur}
+                </span>
+                <span className="block text-xs text-slate-400">
+                  {utilisateur.email}
+                </span>
               </span>
+
+              {/* Avatar */}
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 text-sm font-semibold text-slate-600">
-                {utilisateur.full_name.charAt(0).toUpperCase()}
+                {initiale}
               </span>
             </button>
 
@@ -97,14 +122,20 @@ export function AppLayout() {
                   onClick={() => setMenuOuvert(false)}
                   aria-hidden="true"
                 />
+
                 <div className="absolute right-0 z-20 mt-2 w-64 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-slate-700">
-                      {utilisateur.full_name}
+                    <span className="truncate text-sm font-medium text-slate-700">
+                      {nomUtilisateur}
                     </span>
+
                     <RoleBadge role={utilisateur.role} />
                   </div>
-                  <p className="mb-3 truncate text-xs text-slate-400">{utilisateur.email}</p>
+
+                  <p className="mb-3 truncate text-xs text-slate-400">
+                    {utilisateur.email}
+                  </p>
+
                   <button
                     type="button"
                     onClick={() => {
@@ -129,7 +160,9 @@ export function AppLayout() {
               to={item.to}
               className={({ isActive }) =>
                 `whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium ${
-                  isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100'
+                  isActive
+                    ? 'bg-brand-50 text-brand-700'
+                    : 'text-slate-600 hover:bg-slate-100'
                 }`
               }
             >
@@ -138,6 +171,7 @@ export function AppLayout() {
           ))}
         </nav>
 
+        {/* Contenu principal */}
         <main className="flex-1 p-4 sm:p-6">
           <Outlet />
         </main>

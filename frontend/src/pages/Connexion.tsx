@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Card, CardContent } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
@@ -9,6 +9,7 @@ import { messageErreur } from '../lib/api';
 
 interface EtatRedirection {
   depuis?: string;
+  message?: string;
 }
 
 /** Page de connexion (formulaire email / mot de passe). */
@@ -21,7 +22,8 @@ export function Connexion() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
 
-  const destination = (location.state as EtatRedirection | null)?.depuis ?? '/tableau-de-bord';
+  const etat = location.state as EtatRedirection | null;
+  const destination = etat?.depuis ?? '/tableau-de-bord';
 
   // Déjà connecté : on redirige immédiatement.
   if (utilisateur) {
@@ -59,6 +61,11 @@ export function Connexion() {
 
         <Card>
           <CardContent>
+            {etat?.message && (
+              <Alert variant="success" className="mb-4">
+                {etat.message}
+              </Alert>
+            )}
             <form onSubmit={onSubmit} className="space-y-4">
               {erreur && <Alert variant="error" title="Connexion impossible">{erreur}</Alert>}
 
@@ -87,6 +94,12 @@ export function Connexion() {
                 Se connecter
               </Button>
             </form>
+            <p className="mt-4 text-center text-sm text-slate-600">
+              Pas encore de compte ?{' '}
+              <Link to="/inscription" className="font-medium text-brand-700 hover:underline">
+                Créer un compte client
+              </Link>
+            </p>
           </CardContent>
         </Card>
 
