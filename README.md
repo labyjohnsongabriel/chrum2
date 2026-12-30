@@ -110,6 +110,7 @@ volume PostgreSQL).
 
 ### Prérequis
 - Python 3.11+ (le venv de développement utilisé ici : Python 3.13)
+- Render est épinglé à Python 3.11.11 (`.python-version`), compatible avec PyTorch 2.5.1.
 - Node.js 18+
 - Une instance PostgreSQL accessible (ou le service `db` de Docker Compose :
   `docker compose up -d db`)
@@ -282,3 +283,5 @@ contient un `job_id` à interroger (`GET /api/models/jobs/{job_id}` ou
 - Avant toute mise en production : définir un `SECRET_KEY` long et aléatoire,
   des mots de passe PostgreSQL robustes et désactiver les comptes de
   démonstration (`SEED_DEMO_ACCOUNTS=false`).
+#   c h r u m 2  
+ 
